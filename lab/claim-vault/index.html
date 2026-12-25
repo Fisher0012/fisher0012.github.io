@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimVault — Free Home Insurance Proof-of-Loss &amp; Underpayment Gap Estimator</title>
+  <meta name="description" content="Estimate how much insurance payout you lose without a documented home inventory (generic vs. exact model replacement cost). 100% local privacy, zero cloud login.">
+  <link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="brand-dot"></span>ClaimVault</a>
+      <span class="badge">100% Local · Zero Cloud Upload</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge badge-danger">Undocumented claims lose 35–55% to generic replacement valuation</span>
+      <h1>Home Insurance Proof-of-Loss &amp; Payout Gap Estimator</h1>
+      <p>After a fire, burst pipe, or burglary, adjusters replace "a toaster" with a $12 model unless you document exact brands, models, and serial numbers. See your real payout gap in 30 seconds.</p>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>1. Policy Type &amp; Coverage Baseline</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="policyType">Insurance Policy</label>
+            <select id="policyType">
+              <option value="homeowner" selected>Homeowners (HO-3 / Contents)</option>
+              <option value="renters">Renters Insurance (HO-4)</option>
+              <option value="condo">Condo Owners (HO-6)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="deductible">Policy Deductible ($)</label>
+            <input id="deductible" type="number" min="0" max="25000" step="250" value="1000">
+          </div>
+        </div>
+
+        <h3>2. Check High-Value Categories Inside Your Home</h3>
+        <div class="check-list" id="assetList">
+          <label class="check-item"><input type="checkbox" data-rcv="6800" data-gen="2900" checked><span>Home Office: Mac/PC, monitors, standing desk ($6,800)</span></label>
+          <label class="check-item"><input type="checkbox" data-rcv="5400" data-gen="2200" checked><span>Living Room: OLED TV, audio, sofa, rugs ($5,400)</span></label>
+          <label class="check-item"><input type="checkbox" data-rcv="4200" data-gen="1500" checked><span>Kitchen: Espresso machine, cookware, mixer ($4,200)</span></label>
+          <label class="check-item"><input type="checkbox" data-rcv="6500" data-gen="2400"><span>Wardrobe: Coats, shoes, luggage, handbags ($6,500)</span></label>
+          <label class="check-item"><input type="checkbox" data-rcv="4800" data-gen="1700"><span>Garage &amp; Tools: Power tools, bikes, lawn gear ($4,800)</span></label>
+          <label class="check-item"><input type="checkbox" data-rcv="5200" data-gen="1800"><span>Camera, Gaming, Musical Instruments ($5,200)</span></label>
+          <label class="check-item"><input type="checkbox" data-rcv="4500" data-gen="1500"><span>Jewelry, Watches &amp; Collectibles ($4,500)</span></label>
+          <label class="check-item"><input type="checkbox" data-rcv="3900" data-gen="1600"><span>Bedroom: Mattress, linens, Dyson/appliances ($3,900)</span></label>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Documented vs. Undocumented Payout</h2>
+        <div class="kpi-stack">
+          <div class="kpi kpi-danger">
+            <div class="kpi-label">Estimated Payout Left on the Table</div>
+            <div class="kpi-val" id="outGap">$9,800</div>
+            <div class="kpi-sub" id="outGapSub">Lost when adjusters default to generic economy replacements.</div>
+          </div>
+          <div class="kpi kpi-accent">
+            <div class="kpi-label">Documented Net Claim Value (After Deductible)</div>
+            <div class="kpi-val" id="outRcvNet">$15,400</div>
+            <div class="kpi-sub" id="outGenNet">Without proof of brand/model: ~$5,600 net</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="breakdown-row"><span>Exact-Model Replacement Value (RCV)</span><strong id="outRcv">$16,400</strong></div>
+          <div class="breakdown-row"><span>Generic Undocumented Valuation</span><strong id="outGen">$6,600</strong></div>
+          <div class="breakdown-row"><span>Recommended Audit Time</span><strong id="outTime">~15 minutes</strong></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnExportPdf" type="button">Export Adjuster Proof-of-Loss CSV/PDF (iOS App)</button>
+          <button class="btn btn-secondary" id="btnCopySheet" type="button">Copy Starter Room Inventory Sheet</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="proof-strip">
+      <div class="proof-box">
+        <strong>Zero Cloud Privacy Leak</strong>
+        Never upload photos of your valuables, serial numbers, and home layout to a third-party server. Everything stays on your iPhone.
+      </div>
+      <div class="proof-box">
+        <strong>No Sync Corruption or Subscription Trap</strong>
+        Competitors lock your inventory behind recurring renewals or wipe bins during cloud sync. ClaimVault is $19.99 once ($12.99 early-bird).
+      </div>
+      <div class="proof-box">
+        <strong>Adjuster-Ready Format</strong>
+        Exports room, brand, model, serial number, purchase date, receipt photo, and replacement URL into one clean CSV + PDF dossier.
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      Disclaimer: Valuation gaps are illustrative benchmarks based on typical generic-item adjuster schedules. Policy sub-limits (e.g., jewelry, electronics, cash) vary by insurer.
+    </p>
+  </main>
+
+  <div class="modal-backdrop" id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <span class="badge">iOS Privacy Vault · One-Time Buyout</span>
+      <h2 id="modalTitle" style="margin-top:10px;">Lock ClaimVault iOS Early-Bird</h2>
+      <p style="color:var(--ink-secondary);font-size:14px;margin:0;">
+        Snap a room video or receipt, auto-extract serial numbers &amp; prices on-device, and export an insurer-ready Proof-of-Loss dossier anytime.
+      </p>
+      <div class="price-box">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--accent-dark);">LIFETIME ONE-TIME LICENSE</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">No subscription · Zero cloud tracking</div>
+        </div>
+        <div>
+          <span class="price-strike">$19.99</span>
+          <span class="price-now">$12.99</span>
+        </div>
+      </div>
+      <ul class="feature-ul">
+        <li>On-device Apple Vision OCR for serial plates &amp; paper receipts</li>
+        <li>Unlimited custom rooms, containers, categories &amp; replacement links</li>
+        <li>1-tap Proof-of-Loss CSV + PDF export for insurance adjusters &amp; estate planning</li>
+        <li>Optional encrypted local backup to your own iCloud Drive / USB drive</li>
+      </ul>
+      <button class="btn btn-accent" id="btnReserve" type="button">Reserve $12.99 Lifetime Early-Bird (No Card)</button>
+      <div id="reserveDone" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--accent-dark);">
+        <strong>Early-Bird Vault Reserved!</strong> Code <code>CLAIM1299</code> is locked for App Store launch. Email <a href="mailto:donnie.ios.studio@gmail.com?subject=ClaimVault%20iOS%20Early-Bird%20CLAIM1299">donnie.ios.studio@gmail.com</a> to join our first TestFlight wave.
+      </div>
+    </div>
+  </div>
+
+  <script src="../telemetry.js"></script>
+  <script>
+    const SLUG = "claimvault";
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    function recalc(isUserAction) {
+      const ded = Math.max(0, Number($("deductible").value) || 0);
+      const checked = Array.from(document.querySelectorAll("#assetList input:checked"));
+      const rcv = checked.reduce((s, el) => s + Number(el.dataset.rcv || 0), 0);
+      const gen = checked.reduce((s, el) => s + Number(el.dataset.gen || 0), 0);
+      const rcvNet = Math.max(0, rcv - ded);
+      const genNet = Math.max(0, gen - ded);
+      const gap = Math.max(0, rcvNet - genNet);
+
+      $("outGap").textContent = fmt(gap);
+      $("outGapSub").textContent = checked.length + " rooms/categories selected — exact brand/model proof protects " + fmt(gap) + " in claim payout.";
+      $("outRcvNet").textContent = fmt(rcvNet);
+      $("outGenNet").textContent = "Without proof of brand/model: ~" + fmt(genNet) + " net after " + fmt(ded) + " deductible";
+      $("outRcv").textContent = fmt(rcv);
+      $("outGen").textContent = fmt(gen);
+      $("outTime").textContent = "~" + Math.max(5, checked.length * 5) + " minutes";
+
+      if (isUserAction) window.SmokeLab.trackUse(SLUG);
+    }
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", () => recalc(true));
+      el.addEventListener("change", () => recalc(true));
+    });
+
+    $("btnCopySheet").addEventListener("click", () => {
+      window.SmokeLab.trackUse(SLUG);
+      const rows = Array.from(document.querySelectorAll("#assetList input:checked")).map((c) => "- " + c.nextElementSibling.textContent + " | Brand/Model: ___ | Serial#: ___ | Receipt: Y/N");
+      const text = [
+        "CLAIMVAULT PROOF-OF-LOSS STARTER INVENTORY",
+        "Policy: " + $("policyType").value.toUpperCase() + " | Deductible: " + fmt(Number($("deductible").value) || 0),
+        "Estimated Exact-Model Replacement Value: " + $("outRcv").textContent,
+        "",
+        "ROOMS & PRIORITY CATEGORIES TO LOG:",
+        ...(rows.length ? rows : ["- Add at least one room category above."]),
+        "",
+        "PRO TIP: Record a slow 60-second video opening every closet & drawer, then photograph serial plates on items over $300.",
+      ].join("\n");
+      navigator.clipboard.writeText(text).then(() => window.SmokeLab.toast("Inventory starter sheet copied")).catch(() => window.SmokeLab.toast("Sheet ready"));
+    });
+
+    const modal = $("paywallModal");
+    $("btnExportPdf").addEventListener("click", () => {
+      window.SmokeLab.trackPaywall(SLUG);
+      modal.classList.add("open");
+    });
+    $("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    $("btnReserve").addEventListener("click", () => {
+      window.SmokeLab.trackIntent(SLUG);
+      $("reserveDone").style.display = "block";
+      $("btnReserve").textContent = "Lifetime Early-Bird Reserved (CLAIM1299)";
+      $("btnReserve").disabled = true;
+      window.SmokeLab.toast("Reserved! Early-bird code CLAIM1299 locked.");
+    });
+
+    recalc(false);
+    window.SmokeLab.init(SLUG);
+  </script>
+</body>
+</html>

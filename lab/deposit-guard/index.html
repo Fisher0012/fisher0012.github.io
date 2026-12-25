@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DepositGuard — Free Move-In Inspection Checklist &amp; Security Deposit Risk Calculator</title>
+  <meta name="description" content="Calculate security deposit deduction exposure under US state landlord-tenant statutes (CA, NY, TX, WA, MA, FL) and generate a room-by-room move-in photo checklist. No landlord invite code required.">
+  <link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="brand-dot"></span>DepositGuard</a>
+      <span class="badge">Free Web Tool · Zero Login</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge badge-danger">Average US disputed deposit deduction: $840–$2,150</span>
+      <h1>Move-In Checklist &amp; Security Deposit Risk Calculator</h1>
+      <p>Document pre-existing wear before you unpack. Check your state's statutory return deadline, penalty multiplier, and high-risk deduction items — without waiting on a landlord invite code.</p>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>1. Lease &amp; State Statutory Rules</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="state">US State</label>
+            <select id="state">
+              <option value="CA">California (Civ. Code §1950.5)</option>
+              <option value="NY">New York (GOL §7-108)</option>
+              <option value="TX">Texas (Prop. Code §92.109)</option>
+              <option value="WA">Washington (RCW 59.18.280)</option>
+              <option value="MA">Massachusetts (MGL c.186 §15B)</option>
+              <option value="IL">Illinois / Chicago RLTO</option>
+              <option value="FL">Florida (Stat. §83.49)</option>
+              <option value="NJ">New Jersey (N.J.S.A. 46:8-21.1)</option>
+              <option value="CO">Colorado (C.R.S. §38-12-103)</option>
+              <option value="GA">Georgia (O.C.G.A. §44-7-34)</option>
+              <option value="OTHER">Other US State (General)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="deposit">Security Deposit ($)</label>
+            <input id="deposit" type="number" min="100" max="30000" step="50" value="2400">
+          </div>
+          <div class="field">
+            <label for="unitSize">Unit Size</label>
+            <select id="unitSize">
+              <option value="studio">Studio / 1 Room</option>
+              <option value="1br">1 Bedroom / 1 Bath</option>
+              <option value="2br" selected>2 Bedroom / 2 Bath</option>
+              <option value="3br">3+ Bedroom / House</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="moveDate">Move-In Date</label>
+            <input id="moveDate" type="date">
+          </div>
+        </div>
+
+        <h3>2. Pre-Existing Issues Spotted at Walk-Through (Tap to Flag)</h3>
+        <div class="check-list" id="trapList">
+          <label class="check-item"><input type="checkbox" data-cost="450" checked><span>Carpet stains, matting, or pet odor ($450 avg)</span></label>
+          <label class="check-item"><input type="checkbox" data-cost="380" checked><span>Wall scuffs, nail holes, mismatched touch-up paint ($380)</span></label>
+          <label class="check-item"><input type="checkbox" data-cost="290"><span>Deep oven / fridge grease or cracked crisper bin ($290)</span></label>
+          <label class="check-item"><input type="checkbox" data-cost="240"><span>Hardwood floor scratches or water marks ($240)</span></label>
+          <label class="check-item"><input type="checkbox" data-cost="185"><span>Bent window blinds or torn window screens ($185)</span></label>
+          <label class="check-item"><input type="checkbox" data-cost="210"><span>Bathroom grout mold / loose caulking ($210)</span></label>
+          <label class="check-item"><input type="checkbox" data-cost="175"><span>Countertop chips, heat rings, or cabinet hinges ($175)</span></label>
+          <label class="check-item"><input type="checkbox" data-cost="150"><span>Missing keys, garage remote, or mailbox lock ($150)</span></label>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Deposit Risk &amp; Legal Snapshot</h2>
+        <div class="kpi-stack">
+          <div class="kpi kpi-danger">
+            <div class="kpi-label">Unverified Deduction Exposure</div>
+            <div class="kpi-val" id="outExposure">$830</div>
+            <div class="kpi-sub" id="outExposureSub">2 flagged pre-existing defects without timestamped photo proof.</div>
+          </div>
+          <div class="kpi kpi-accent">
+            <div class="kpi-label">Max Bad-Faith Statutory Claim</div>
+            <div class="kpi-val" id="outPenalty">$7,200</div>
+            <div class="kpi-sub" id="outRuleSub">CA: 21-day return deadline · Up to 2x statutory damages + deposit.</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="breakdown-row"><span>Statutory Return Window</span><strong id="outDays">21 days</strong></div>
+          <div class="breakdown-row"><span>Recommended Photo Shots</span><strong id="outShots">28–36 photos</strong></div>
+          <div class="breakdown-row"><span>Applicable Statute</span><strong id="outCite">Cal. Civ. Code §1950.5</strong></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnExportPdf" type="button">Export Court-Ready Photo PDF (iOS App)</button>
+          <button class="btn btn-secondary" id="btnCopyList" type="button">Copy Room-by-Room Walk-Through Checklist</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="proof-strip">
+      <div class="proof-box">
+        <strong>No Landlord Invite Code</strong>
+        Unlike property-manager portals (zTenant / RentCheck), you own the evidence file from minute one.
+      </div>
+      <div class="proof-box">
+        <strong>SHA-256 Timestamp Watermark</strong>
+        Every photo embeds UTC capture date, room label, and hash digest on-device so dates cannot be disputed at move-out.
+      </div>
+      <div class="proof-box">
+        <strong>One-Time Buyout, Zero Subscription</strong>
+        Pay once per lifetime ($14.99 standard, $9.99 early-bird). Never get billed monthly for a move-in checklist.
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      Disclaimer: Statutory summaries are for general educational planning and are not legal advice. Local municipal ordinances (e.g., San Francisco, NYC, Seattle, Chicago) may impose additional tenant protections.
+    </p>
+  </main>
+
+  <div class="modal-backdrop" id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <span class="badge">iOS Offline App · Early-Bird Access</span>
+      <h2 id="modalTitle" style="margin-top:10px;">Lock DepositGuard iOS Early-Bird</h2>
+      <p style="color:var(--ink-secondary);font-size:14px;margin:0;">
+        Generate court-ready side-by-side Move-In vs. Move-Out PDF reports with SHA-256 photo timestamps — 100% offline on iPhone.
+      </p>
+      <div class="price-box">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--accent-dark);">LIFETIME ONE-TIME BUYOUT</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">No subscription · Unlimited leases</div>
+        </div>
+        <div>
+          <span class="price-strike">$14.99</span>
+          <span class="price-now">$9.99</span>
+        </div>
+      </div>
+      <ul class="feature-ul">
+        <li>Guided 10-minute room walk-through (no 4-hour bloated forms)</li>
+        <li>Automatic UTC date + SHA-256 tamper-evident photo stamping</li>
+        <li>Side-by-side Move-In / Move-Out dispute PDF + state demand letter template</li>
+        <li>Zero cloud login — all photos stay encrypted on your iPhone</li>
+      </ul>
+      <button class="btn btn-accent" id="btnReserve" type="button">Reserve $9.99 Early-Bird Pass (No Card Needed)</button>
+      <div id="reserveDone" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--accent-dark);">
+        <strong>Early-Bird Spot Reserved!</strong> Code <code>GUARD999</code> is locked for our upcoming App Store release. Bookmark this page or email <a href="mailto:donnie.ios.studio@gmail.com?subject=DepositGuard%20iOS%20Early-Bird%20GUARD999">donnie.ios.studio@gmail.com</a> for launch alert.
+      </div>
+    </div>
+  </div>
+
+  <script src="../telemetry.js"></script>
+  <script>
+    const SLUG = "depositguard";
+    const STATE_RULES = {
+      CA: { days: "21 days", mult: 3, extra: 0, cite: "Cal. Civ. Code §1950.5", note: "Return + itemized receipts within 21 days; bad-faith withholding up to 2x damages plus deposit (3x total)." },
+      NY: { days: "14 days", mult: 3, extra: 0, cite: "NY GOL §7-108", note: "Strict 14-day itemized statement rule; missing deadline forfeits right to keep any deposit + up to 2x punitive damages." },
+      TX: { days: "30 days", mult: 3, extra: 100, cite: "Tex. Prop. Code §92.109", note: "30-day deadline after forwarding address; bad-faith liability is $100 + 3x wrongfully withheld portion + attorney fees." },
+      WA: { days: "30 days", mult: 2, extra: 0, cite: "RCW 59.18.280", note: "30-day return with signed move-in checklist required for deductions; up to 2x deposit for intentional refusal." },
+      MA: { days: "30 days", mult: 3, extra: 0, cite: "MGL c.186 §15B", note: "30-day deadline + mandatory Statement of Condition within 10 days; treble (3x) damages for escrow/return violations." },
+      IL: { days: "30–45 days", mult: 2, extra: 0, cite: "765 ILCS 710 / RLTO", note: "30 days for itemized statement (45 days full return); Chicago RLTO adds 2x deposit statutory penalty." },
+      FL: { days: "15–30 days", mult: 1, extra: 0, cite: "Fla. Stat. §83.49", note: "15 days if no claim; 30 days certified mail notice to impose deductions, else landlord forfeits right to claim." },
+      NJ: { days: "30 days", mult: 2, extra: 0, cite: "N.J.S.A. 46:8-21.1", note: "30-day deadline; wrongful withholding triggers mandatory double (2x) damages + court costs." },
+      CO: { days: "30–60 days", mult: 3, extra: 0, cite: "C.R.S. §38-12-103", note: "30 days default (up to 60 if in lease); willful withholding after 7-day notice triggers treble (3x) damages." },
+      GA: { days: "30 days", mult: 3, extra: 0, cite: "O.C.G.A. §44-7-34", note: "30-day return window; bad-faith withholding triggers 3x wrongfully withheld amount + attorney fees." },
+      OTHER: { days: "14–30 days", mult: 2, extra: 0, cite: "State Landlord-Tenant Act", note: "Most US states enforce 14–30 day itemized return deadlines and 2x–3x statutory penalties for bad-faith deductions." },
+    };
+    const SHOT_GUIDE = {
+      studio: "16–22 photos",
+      "1br": "22–28 photos",
+      "2br": "28–36 photos",
+      "3br": "40–55 photos",
+    };
+
+    const $ = (id) => document.getElementById(id);
+    $("moveDate").value = new Date().toISOString().slice(0, 10);
+
+    function fmt(n) {
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function recalc(isUserAction) {
+      const st = $("state").value;
+      const rule = STATE_RULES[st] || STATE_RULES.OTHER;
+      const dep = Math.max(0, Number($("deposit").value) || 0);
+      const unit = $("unitSize").value;
+      const checks = Array.from(document.querySelectorAll("#trapList input:checked"));
+      const rawRisk = checks.reduce((s, el) => s + Number(el.dataset.cost || 0), 0);
+      const cappedRisk = Math.min(dep, rawRisk);
+      const penalty = dep * rule.mult + rule.extra;
+
+      $("outExposure").textContent = fmt(cappedRisk);
+      $("outExposureSub").textContent = checks.length + " flagged pre-existing defects (unverified estimate " + fmt(rawRisk) + ", capped by deposit).";
+      $("outPenalty").textContent = fmt(penalty);
+      $("outRuleSub").textContent = rule.note;
+      $("outDays").textContent = rule.days;
+      $("outShots").textContent = SHOT_GUIDE[unit] || "28–36 photos";
+      $("outCite").textContent = rule.cite;
+
+      if (isUserAction) window.SmokeLab.trackUse(SLUG);
+    }
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", () => recalc(true));
+      el.addEventListener("change", () => recalc(true));
+    });
+
+    $("btnCopyList").addEventListener("click", () => {
+      window.SmokeLab.trackUse(SLUG);
+      const st = $("state").value;
+      const rule = STATE_RULES[st];
+      const flagged = Array.from(document.querySelectorAll("#trapList input:checked")).map((c) => "- [FLAGGED] " + c.nextElementSibling.textContent);
+      const text = [
+        "DEPOSITGUARD MOVE-IN WALK-THROUGH CHECKLIST",
+        "Date: " + $("moveDate").value + " | State: " + st + " (" + rule.cite + ", " + rule.days + " return window)",
+        "Security Deposit: " + fmt(Number($("deposit").value) || 0),
+        "",
+        "PRIORITY PRE-EXISTING DEFECTS TO PHOTOGRAPH WITH TIMESTAMP:",
+        ...(flagged.length ? flagged : ["- No traps flagged yet; take baseline wide + close-up shots of every wall, floor, appliance, and window."]),
+        "",
+        "MANDATORY 6-ZONE SHOT LIST:",
+        "1. Entry & Living: door locks, baseboards, carpet/flooring in natural light, blinds, outlets",
+        "2. Kitchen: inside oven, fridge shelves & seals, under-sink pipes, countertop edges",
+        "3. Bathrooms: tub caulking, tile grout, mirror edges, exhaust fan, under-sink cabinet",
+        "4. Bedrooms: closet doors/tracks, carpet corners, window screens, wall nail holes",
+        "5. Keys & Utilities: all keys/fobs lined up next to date, thermostat, smoke/CO detectors",
+        "6. Send copy to landlord via email within 48h to establish delivery timestamp.",
+      ].join("\n");
+      navigator.clipboard.writeText(text).then(() => window.SmokeLab.toast("Checklist copied to clipboard")).catch(() => window.SmokeLab.toast("Checklist ready"));
+    });
+
+    const modal = $("paywallModal");
+    $("btnExportPdf").addEventListener("click", () => {
+      window.SmokeLab.trackPaywall(SLUG);
+      modal.classList.add("open");
+    });
+    $("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    $("btnReserve").addEventListener("click", () => {
+      window.SmokeLab.trackIntent(SLUG);
+      $("reserveDone").style.display = "block";
+      $("btnReserve").textContent = "Early-Bird Pass Reserved (GUARD999)";
+      $("btnReserve").disabled = true;
+      window.SmokeLab.toast("Reserved! Early-bird code GUARD999 locked.");
+    });
+
+    recalc(false);
+    window.SmokeLab.init(SLUG);
+  </script>
+</body>
+</html>

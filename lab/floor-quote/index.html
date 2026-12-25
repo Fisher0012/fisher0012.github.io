@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FloorQuote — Free Tile &amp; Flooring Waste + Contractor Bid Calculator (Zero Subscription)</title>
+  <meta name="description" content="Calculate exact tile and flooring boxes with straight, diagonal, or herringbone waste margins plus labor, thinset, grout, and client bid pricing. Free offline-style contractor tool.">
+  <link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="brand-dot"></span>FloorQuote</a>
+      <span class="badge">Contractor Tool · Zero Subscription</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge">Built for Tile Setters, Flooring Installers &amp; Handymen</span>
+      <h1>Tile &amp; Flooring Waste + Client Bid Calculator</h1>
+      <p>Stop under-ordering on herringbone/diagonal cuts or paying $30/year for a basic calculator subscription. Get exact box counts, material + labor margins, and a clean text estimate in 20 seconds.</p>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>1. Room Dimensions &amp; Layout Waste</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="lenFt">Length (Feet)</label>
+            <input id="lenFt" type="number" min="1" max="500" step="0.5" value="18">
+          </div>
+          <div class="field">
+            <label for="lenIn">Length (+ Inches)</label>
+            <input id="lenIn" type="number" min="0" max="11.5" step="0.5" value="6">
+          </div>
+          <div class="field">
+            <label for="widFt">Width (Feet)</label>
+            <input id="widFt" type="number" min="1" max="500" step="0.5" value="12">
+          </div>
+          <div class="field">
+            <label for="widIn">Width (+ Inches)</label>
+            <input id="widIn" type="number" min="0" max="11.5" step="0.5" value="0">
+          </div>
+          <div class="field">
+            <label for="pattern">Layout Pattern (Auto Waste)</label>
+            <select id="pattern">
+              <option value="10">Straight / Grid Lay (+10% waste)</option>
+              <option value="12">Brick / Running Bond (+12% waste)</option>
+              <option value="15" selected>Diagonal 45° / Large Format 24×48 (+15%)</option>
+              <option value="20">Herringbone / Chevron (+20% waste)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sqftPerBox">Coverage per Box / Carton (sq ft)</label>
+            <input id="sqftPerBox" type="number" min="1" max="100" step="0.5" value="15.5">
+          </div>
+        </div>
+
+        <h3>2. Job Pricing &amp; Margin</h3>
+        <div class="field-grid">
+          <div class="field">
+            <label for="boxPrice">Tile / Flooring Cost per Box ($)</label>
+            <input id="boxPrice" type="number" min="0" max="500" step="1" value="62">
+          </div>
+          <div class="field">
+            <label for="laborRate">Install Labor ($ / sq ft)</label>
+            <input id="laborRate" type="number" min="0" max="100" step="0.5" value="9.5">
+          </div>
+          <div class="field">
+            <label for="supplies">Thinset / Grout / Underlayment ($)</label>
+            <input id="supplies" type="number" min="0" max="5000" step="10" value="240">
+          </div>
+          <div class="field">
+            <label for="markup">Overhead &amp; Markup (%)</label>
+            <input id="markup" type="number" min="0" max="100" step="1" value="15">
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Job Material &amp; Client Quote</h2>
+        <div class="kpi-stack">
+          <div class="kpi kpi-accent">
+            <div class="kpi-label">Client Bid Total</div>
+            <div class="kpi-val" id="outTotal">$3,925</div>
+            <div class="kpi-sub" id="outPerSqft">$17.68 / sq ft all-in (222.0 net sq ft)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Exact Boxes to Order (Incl. Waste)</div>
+            <div class="kpi-val" id="outBoxes">17 boxes</div>
+            <div class="kpi-sub" id="outAreaSub">255.3 sq ft needed (+15% waste) · 263.5 sq ft ordered</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="breakdown-row"><span>Flooring Material (Rounded Boxes)</span><strong id="outMat">$1,054</strong></div>
+          <div class="breakdown-row"><span>Install Labor</span><strong id="outLabor">$2,109</strong></div>
+          <div class="breakdown-row"><span>Thinset / Grout / Prep Supplies</span><strong id="outSup">$240</strong></div>
+          <div class="breakdown-row"><span>Overhead &amp; Profit Markup</span><strong id="outProfit">$510</strong></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnExportPdf" type="button">Export Branded Client Bid PDF + Signature (iOS App)</button>
+          <button class="btn btn-secondary" id="btnCopyBid" type="button">Copy SMS / Email Client Estimate</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="proof-strip">
+      <div class="proof-box">
+        <strong>Tired of $30/Year Calculator Subscriptions?</strong>
+        Legacy estimator apps turned one-time tools into recurring fees. FloorQuote iOS is a permanent $19.99 buyout ($12.99 early-bird).
+      </div>
+      <div class="proof-box">
+        <strong>Built for Zero-Signal Jobsites</strong>
+        Works 100% offline in basements and new builds. No account walls, no cloud sync failures, no pop-up ads.
+      </div>
+      <div class="proof-box">
+        <strong>Multi-Room Bids in 60 Seconds</strong>
+        Combine kitchens, baths, stairs, and baseboards into one clean PDF bid with client signature line.
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      Note: Always verify box square-footage printed on the actual dye-lot carton and keep 1 spare box for future tile repairs.
+    </p>
+  </main>
+
+  <div class="modal-backdrop" id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <span class="badge">iOS Jobsite App · Zero Subscription</span>
+      <h2 id="modalTitle" style="margin-top:10px;">Lock FloorQuote iOS Lifetime Buyout</h2>
+      <p style="color:var(--ink-secondary);font-size:14px;margin:0;">
+        Multi-room tile, LVP, hardwood &amp; carpet estimator with instant branded PDF quotes and client sign-off — buy once, own forever.
+      </p>
+      <div class="price-box">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--accent-dark);">ONE-TIME LIFETIME LICENSE</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">No $30/yr renewal · 100% offline</div>
+        </div>
+        <div>
+          <span class="price-strike">$19.99</span>
+          <span class="price-now">$12.99</span>
+        </div>
+      </div>
+      <ul class="feature-ul">
+        <li>Multi-room takeoff + custom waste factors for diagonal &amp; herringbone</li>
+        <li>Auto-calculates thinset bags, grout lbs, leveling clips &amp; transitions</li>
+        <li>1-tap branded client estimate PDF with company logo &amp; signature line</li>
+        <li>Works offline on iPhone &amp; iPad with zero mandatory login</li>
+      </ul>
+      <button class="btn btn-accent" id="btnReserve" type="button">Reserve $12.99 Lifetime Early-Bird (No Card)</button>
+      <div id="reserveDone" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--accent-dark);">
+        <strong>Early-Bird License Reserved!</strong> Code <code>FLOOR1299</code> is locked for App Store launch. Email <a href="mailto:donnie.ios.studio@gmail.com?subject=FloorQuote%20iOS%20Early-Bird%20FLOOR1299">donnie.ios.studio@gmail.com</a> if you want TestFlight beta access first.
+      </div>
+    </div>
+  </div>
+
+  <script src="../telemetry.js"></script>
+  <script>
+    const SLUG = "floorquote";
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    let latestSummary = "";
+
+    function recalc(isUserAction) {
+      const l = Math.max(0, Number($("lenFt").value) || 0) + Math.max(0, Number($("lenIn").value) || 0) / 12;
+      const w = Math.max(0, Number($("widFt").value) || 0) + Math.max(0, Number($("widIn").value) || 0) / 12;
+      const wastePct = Number($("pattern").value) || 10;
+      const sqftPerBox = Math.max(0.5, Number($("sqftPerBox").value) || 15);
+      const boxPrice = Math.max(0, Number($("boxPrice").value) || 0);
+      const laborRate = Math.max(0, Number($("laborRate").value) || 0);
+      const supplies = Math.max(0, Number($("supplies").value) || 0);
+      const markupPct = Math.max(0, Number($("markup").value) || 0);
+
+      const netArea = l * w;
+      const grossArea = netArea * (1 + wastePct / 100);
+      const boxes = Math.ceil(grossArea / sqftPerBox);
+      const orderedSqft = boxes * sqftPerBox;
+
+      const matCost = boxes * boxPrice;
+      const laborCost = netArea * laborRate;
+      const subtotal = matCost + laborCost + supplies;
+      const profit = subtotal * (markupPct / 100);
+      const total = subtotal + profit;
+      const perSqft = netArea > 0 ? total / netArea : 0;
+
+      $("outTotal").textContent = fmt(total);
+      $("outPerSqft").textContent = "$" + perSqft.toFixed(2) + " / sq ft all-in (" + netArea.toFixed(1) + " net sq ft)";
+      $("outBoxes").textContent = boxes + " boxes";
+      $("outAreaSub").textContent = grossArea.toFixed(1) + " sq ft needed (+" + wastePct + "% waste) · " + orderedSqft.toFixed(1) + " sq ft ordered";
+      $("outMat").textContent = fmt(matCost);
+      $("outLabor").textContent = fmt(laborCost);
+      $("outSup").textContent = fmt(supplies);
+      $("outProfit").textContent = fmt(profit);
+
+      latestSummary = [
+        "FLOORING / TILE ESTIMATE (via FloorQuote)",
+        "Net Area: " + netArea.toFixed(1) + " sq ft | Layout Waste: +" + wastePct + "% (" + grossArea.toFixed(1) + " sq ft)",
+        "Material Order: " + boxes + " boxes (" + orderedSqft.toFixed(1) + " sq ft @ $" + boxPrice.toFixed(2) + "/box) = " + fmt(matCost),
+        "Install Labor (" + netArea.toFixed(1) + " sq ft @ $" + laborRate.toFixed(2) + "): " + fmt(laborCost),
+        "Setting Materials / Prep: " + fmt(supplies),
+        "Overhead & Margin (" + markupPct + "%): " + fmt(profit),
+        "ESTIMATED TOTAL: " + fmt(total) + " ($" + perSqft.toFixed(2) + "/sq ft)",
+      ].join("\n");
+
+      if (isUserAction) window.SmokeLab.trackUse(SLUG);
+    }
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", () => recalc(true));
+      el.addEventListener("change", () => recalc(true));
+    });
+
+    $("btnCopyBid").addEventListener("click", () => {
+      window.SmokeLab.trackUse(SLUG);
+      navigator.clipboard.writeText(latestSummary).then(() => window.SmokeLab.toast("Estimate copied to clipboard")).catch(() => window.SmokeLab.toast("Estimate ready"));
+    });
+
+    const modal = $("paywallModal");
+    $("btnExportPdf").addEventListener("click", () => {
+      window.SmokeLab.trackPaywall(SLUG);
+      modal.classList.add("open");
+    });
+    $("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    $("btnReserve").addEventListener("click", () => {
+      window.SmokeLab.trackIntent(SLUG);
+      $("reserveDone").style.display = "block";
+      $("btnReserve").textContent = "Lifetime Early-Bird Reserved (FLOOR1299)";
+      $("btnReserve").disabled = true;
+      window.SmokeLab.toast("Reserved! Early-bird code FLOOR1299 locked.");
+    });
+
+    recalc(false);
+    window.SmokeLab.init(SLUG);
+  </script>
+</body>
+</html>
