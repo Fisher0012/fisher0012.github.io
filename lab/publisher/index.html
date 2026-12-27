@@ -311,6 +311,7 @@
         response_type: "code",
         redirect_uri: REDIRECT_URI,
         state: state,
+        disable_auto_auth: "1",
         code_challenge: challenge,
         code_challenge_method: "S256",
       }).toString();
