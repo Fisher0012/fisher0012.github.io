@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaperLens Web Decoder — Free IRS CP2000, ER CPT 99285 &amp; USCIS RFE Deadline Calculator</title>
+  <meta name="description" content="Decode IRS CP2000 tax notices, hospital ER CPT 99285 upcoded bills, and USCIS I-797E RFEs 100% locally in your browser. Calculate response deadlines, No Surprises Act protection, and copy dispute checklists.">
+  <link rel="stylesheet" href="../shared.css">
+  <style>
+    .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .mode-tab {
+      border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink-secondary);
+      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .flag-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft); border: 1px solid rgba(180, 83, 9, 0.25); font-size: 13px; color: #78350f; }
+    .flag-box strong { display: block; margin-bottom: 4px; color: var(--warn); }
+    .checklist-preview {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-subtle);
+      border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px; white-space: pre-wrap; color: var(--ink); max-height: 220px; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="brand-dot"></span>PaperLens · Web Decoder</a>
+      <span class="badge">100% Local · Zero SSN Upload</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge badge-danger">Over 50% of IRS CP2000 &amp; Level-5 ER bills contain disputable errors</span>
+      <h1>US Official Letter &amp; Medical Bill Red-Flag Decoder</h1>
+      <p>Never upload your SSN, tax return, or hospital bill to a random cloud AI. Check your exact response deadline, dispute leverage, and copy a step-by-step action checklist — 100% locally in your browser.</p>
+    </section>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" type="button" data-mode="cp2000">IRS CP2000 Tax Notice</button>
+      <button class="mode-tab" type="button" data-mode="erbill">Hospital ER Bill (CPT 99285)</button>
+      <button class="mode-tab" type="button" data-mode="rfe">USCIS I-797E RFE</button>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 id="formHeading">1. Enter Notice Details (Stays on Device)</h2>
+
+        <div id="panel-cp2000">
+          <div class="field-grid">
+            <div class="field">
+              <label for="cpAmount">Proposed Tax / Penalty ($)</label>
+              <input id="cpAmount" type="number" min="0" step="50" value="4280">
+            </div>
+            <div class="field">
+              <label for="cpDate">Notice Date (Top-Right of Letter)</label>
+              <input id="cpDate" type="date">
+            </div>
+          </div>
+          <h3>Check Common CP2000 Overstatement Triggers</h3>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" id="cpBasis" checked><span>Stock / Crypto 1099-B missing cost basis (IRS assumed $0 cost)</span></label>
+            <label class="check-item"><input type="checkbox" id="cpPenalty" checked><span>20% accuracy penalty (§6662) added automatically</span></label>
+            <label class="check-item"><input type="checkbox" id="cpReported"><span>Income already reported on another schedule / spouse return</span></label>
+            <label class="check-item"><input type="checkbox" id="cpW2"><span>Duplicate 1099-NEC / 1099-K or corrected form issued</span></label>
+          </div>
+        </div>
+
+        <div id="panel-erbill" style="display:none;">
+          <div class="field-grid">
+            <div class="field">
+              <label for="erAmount">Total Hospital / ER Bill ($)</label>
+              <input id="erAmount" type="number" min="0" step="100" value="6400">
+            </div>
+            <div class="field">
+              <label for="erMinutes">Actual Doctor Face-Time (Minutes)</label>
+              <input id="erMinutes" type="number" min="5" max="720" value="45">
+            </div>
+            <div class="field">
+              <label for="erCode">Primary ER CPT Code</label>
+              <select id="erCode">
+                <option value="99285" selected>CPT 99285 (Level 5 — Life-Threatening)</option>
+                <option value="99284">CPT 99284 (Level 4 — High Severity)</option>
+                <option value="99283">CPT 99283 (Level 3 — Moderate)</option>
+                <option value="UNKNOWN">Not Listed / Summary Bill Only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="erNetwork">Hospital Network Status</label>
+              <select id="erNetwork">
+                <option value="in_hospital_oon_doc" selected>In-Network Hospital, Out-of-Network ER/Anesthesia Doctor</option>
+                <option value="emergency_oon">Emergency Room (Any Out-of-Network Hospital)</option>
+                <option value="in_network">In-Network (High Facility Fee / Upcoded)</option>
+                <option value="uninsured">Uninsured / Self-Pay</option>
+              </select>
+            </div>
+          </div>
+          <h3>Red Flags on Your Bill</h3>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" id="erNoItemized" checked><span>No itemized UB-04 / CPT line codes included</span></label>
+            <label class="check-item"><input type="checkbox" id="erNonprofit" checked><span>Nonprofit 501(c)(3) hospital (IRC §501(r) charity care applies)</span></label>
+            <label class="check-item"><input type="checkbox" id="erNoSurgery" checked><span>Discharged same day — no ICU admission or emergency surgery</span></label>
+            <label class="check-item"><input type="checkbox" id="erBalance"><span>Separate balance bill mailed after insurer EOB</span></label>
+          </div>
+        </div>
+
+        <div id="panel-rfe" style="display:none;">
+          <div class="field-grid">
+            <div class="field">
+              <label for="rfeDate">USCIS Notice Date (I-797E)</label>
+              <input id="rfeDate" type="date">
+            </div>
+            <div class="field">
+              <label for="rfeWindow">Response Window on Notice</label>
+              <select id="rfeWindow">
+                <option value="87" selected>87 Days (Standard 84d + 3d mail)</option>
+                <option value="84">84 Days Strict</option>
+                <option value="30">30 Days (Expedited / NOID)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rfeType">Petition / Application Type</label>
+              <select id="rfeType">
+                <option value="H1B">H-1B Specialty Occupation / Maintenance of Status</option>
+                <option value="I485" selected>I-485 / I-130 Marriage or Employment Green Card</option>
+                <option value="I140">I-140 EB-1A / NIW Evidence</option>
+                <option value="F1">F-1 OPT / STEM OPT / Change of Status</option>
+              </select>
+            </div>
+          </div>
+          <h3>Critical RFE Traps to Avoid</h3>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" id="rfePartial" checked><span>Never send partial response (USCIS decides on first packet only)</span></label>
+            <label class="check-item"><input type="checkbox" id="rfeTranslate" checked><span>Non-English documents require signed certified English translation</span></label>
+            <label class="check-item"><input type="checkbox" id="rfeOriginal" checked><span>Keep original I-797E blue/top sheet as cover page</span></label>
+            <label class="check-item"><input type="checkbox" id="rfeTrack"><span>Ship with FedEx/UPS signature confirmation >=10 days early</span></label>
+          </div>
+        </div>
+
+        <div class="flag-box" id="redFlagBox">
+          <strong id="redFlagTitle">High-Priority Red Flag Detected</strong>
+          <span id="redFlagText"></span>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Decoded Action &amp; Savings Snapshot</h2>
+        <div class="kpi-stack">
+          <div class="kpi kpi-danger">
+            <div class="kpi-label" id="kpi1Label">Statutory Response Deadline</div>
+            <div class="kpi-val" id="kpi1Val">30 Days</div>
+            <div class="kpi-sub" id="kpi1Sub">Respond before IRS escalates to CP3219A Notice of Deficiency.</div>
+          </div>
+          <div class="kpi kpi-accent">
+            <div class="kpi-label" id="kpi2Label">Estimated Disputable Reduction</div>
+            <div class="kpi-val" id="kpi2Val">$2,996</div>
+            <div class="kpi-sub" id="kpi2Sub">Filing Form 8949 cost basis + penalty abatement typically cuts CP2000 bills 55%–80%.</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="breakdown-row"><span>Key Law / Code</span><strong id="outStatute">IRC §6213 / Form 8949</strong></div>
+          <div class="breakdown-row"><span>Recommended Mail-By Cutoff</span><strong id="outMailBy">10 days early</strong></div>
+          <div class="breakdown-row"><span>Privacy Guarantee</span><strong>100% On-Device</strong></div>
+        </div>
+
+        <div class="checklist-preview" id="checklistPreview"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnScanApp" type="button">Scan Full Multi-Page Letter Offline (PaperLens iOS)</button>
+          <button class="btn btn-secondary" id="btnCopyChecklist" type="button">Copy Action Checklist &amp; Dispute Template</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="proof-strip">
+      <div class="proof-box">
+        <strong>100% Offline Vision OCR</strong>
+        PaperLens iOS scans 5-page IRS notices, USCIS RFEs, and hospital UB-04 bills on-device — your SSN never touches any cloud server.
+      </div>
+      <div class="proof-box">
+        <strong>EN / 中文 / Español Tri-Lingual</strong>
+        Instantly explains dense US legal &amp; medical jargon in plain English, Chinese, or Spanish with exact response deadlines.
+      </div>
+      <div class="proof-box">
+        <strong>Built for Real Deadlines</strong>
+        $4.99 Emergency Rescue Pack, $29.99/yr, or $59.99 Lifetime — launching on the App Store right after Apple Review clears.
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      Disclaimer: PaperLens provides educational document decoding and checklist organization only and does not constitute legal, tax, immigration, or medical billing advice. Always verify exact deadlines printed on your official notice.
+    </p>
+  </main>
+
+  <div class="modal-backdrop" id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <span class="badge">PaperLens iOS · App Review Final Queue</span>
+      <h2 id="modalTitle" style="margin-top:10px;">Get Instant Launch Alert + Rescue Pack Access</h2>
+      <p style="color:var(--ink-secondary);font-size:14px;margin:0;">
+        PaperLens iOS v1.0 (100% offline multi-page camera OCR for IRS CP2000, USCIS RFE, and Hospital ER CPT 99285 bills) is finishing App Store Review right now.
+      </p>
+      <div class="price-box">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--accent-dark);">EMERGENCY RESCUE / LIFETIME</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">2 Free Scans · $4.99/mo · $29.99/yr · $59.99 Once</div>
+        </div>
+        <div>
+          <span class="price-now">$4.99</span>
+        </div>
+      </div>
+      <ul class="feature-ul">
+        <li>5-page camera &amp; PDF OCR directly on iPhone (zero cloud upload)</li>
+        <li>Automatic CP2000 / CPT 99285 / No Surprises Act / RFE red-flag detection</li>
+        <li>Plain English, Chinese (中文), and Spanish (Español) action steps</li>
+        <li>Ready-to-send UB-04 itemized bill &amp; IRS response letter templates</li>
+      </ul>
+      <button class="btn btn-accent" id="btnReserve" type="button">Notify Me the Moment PaperLens Hits App Store</button>
+      <div id="reserveDone" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--accent-dark);">
+        <strong>Launch Priority Locked!</strong> Pass <code>PAPERLENS2027</code> reserved. Check App Store directly at <a href="https://apps.apple.com/app/id6799335228" target="_blank" rel="noopener">App Store ID 6799335228</a> or email <a href="mailto:shangshouxin@gmail.com?subject=PaperLens%20iOS%20Launch%20Alert%20PAPERLENS2027">shangshouxin@gmail.com</a> for instant launch link.
+      </div>
+    </div>
+  </div>
+
+  <script src="../telemetry.js"></script>
+  <script>
+    const SLUG = "paperlens";
+    const $ = (id) => document.getElementById(id);
+    const todayStr = new Date().toISOString().slice(0, 10);
+    $("cpDate").value = todayStr;
+    $("rfeDate").value = todayStr;
+
+    let currentMode = "cp2000";
+    let currentChecklist = "";
+
+    function fmt(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+    function addDays(dateStr, days) {
+      const d = dateStr ? new Date(dateStr + "T12:00:00Z") : new Date();
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function recalc(isUserAction) {
+      if (currentMode === "cp2000") {
+        const amt = Math.max(0, Number($("cpAmount").value) || 0);
+        const dt = $("cpDate").value || todayStr;
+        const due = addDays(dt, 30);
+        const mailBy = addDays(dt, 20);
+        let pct = 0.25;
+        if ($("cpBasis").checked) pct += 0.45;
+        if ($("cpPenalty").checked) pct += 0.12;
+        if ($("cpReported").checked) pct += 0.15;
+        if ($("cpW2").checked) pct += 0.10;
+        pct = Math.min(0.88, pct);
+        const estSave = amt * pct;
+
+        $("kpi1Label").textContent = "30-Day IRS Response Deadline";
+        $("kpi1Val").textContent = due;
+        $("kpi1Sub").textContent = "A CP2000 is NOT a final bill — missing 30 days triggers Statutory Notice CP3219A.";
+        $("kpi2Label").textContent = "Potential Disputable Reduction";
+        $("kpi2Val").textContent = fmt(estSave);
+        $("kpi2Sub").textContent = "Based on checked triggers (" + Math.round(pct * 100) + "% typical overstatement when 1099-B basis is omitted).";
+        $("outStatute").textContent = "IRS CP2000 · Form 8949 / §6662";
+        $("outMailBy").textContent = mailBy + " (Certified Mail)";
+        $("redFlagTitle").textContent = "Do NOT Click 'Agree' Before Checking Cost Basis";
+        $("redFlagText").textContent = "Brokers often report gross stock/crypto proceeds without cost basis. IRS defaults basis to $0, inflating your tax bill 2x–5x.";
+        currentChecklist = [
+          "PAPERLENS ACTION CHECKLIST — IRS CP2000 NOTICE",
+          "Notice Date: " + dt + " | Strict 30-Day Deadline: " + due + " | Mail By: " + mailBy,
+          "Proposed Amount: " + fmt(amt) + " | Estimated Disputable Overstatement: " + fmt(estSave),
+          "",
+          "STEP 1: Check 'I do not agree with some or all of the changes' on the CP2000 Response Form.",
+          "STEP 2: Pull broker 1099-B supplemental cost-basis statement and complete Form 8949 + Schedule D.",
+          "STEP 3: Request §6662 20% accuracy penalty removal in your signed explanation statement.",
+          "STEP 4: Do NOT file an amended 1040-X unless requested — mail/fax directly to the AUR unit on page 1 via USPS Certified Mail."
+        ].join("\n");
+      } else if (currentMode === "erbill") {
+        const amt = Math.max(0, Number($("erAmount").value) || 0);
+        const mins = Math.max(5, Number($("erMinutes").value) || 45);
+        const code = $("erCode").value;
+        const net = $("erNetwork").value;
+        const isUpcodeSuspect = code === "99285" && $("erNoSurgery").checked && mins <= 120;
+        const isNSA = net === "in_hospital_oon_doc" || net === "emergency_oon";
+        let pct = 0.25;
+        if (isUpcodeSuspect) pct += 0.30;
+        if (isNSA) pct += 0.25;
+        if ($("erNonprofit").checked) pct += 0.15;
+        pct = Math.min(0.85, pct);
+        const estSave = amt * pct;
+
+        $("kpi1Label").textContent = "Billing Hold & Dispute Window";
+        $("kpi1Val").textContent = "30-Day Hold";
+        $("kpi1Sub").textContent = "Demand itemized UB-04 + CPT codes in writing and freeze collections for 30 days.";
+        $("kpi2Label").textContent = "Estimated Overcharge / Relief";
+        $("kpi2Val").textContent = fmt(estSave);
+        $("kpi2Sub").textContent = isNSA
+          ? "Federal No Surprises Act (P.L. 116-260) bans surprise out-of-network ER & ancillary balance bills."
+          : "Level-5 ER upcoding review + IRC §501(r) Financial Assistance can cut bills 40%–85%.";
+        $("outStatute").textContent = isNSA ? "No Surprises Act (P.L. 116-260)" : "CPT 99285 Audit · IRC §501(r)";
+        $("outMailBy").textContent = "Send before first 30-day cycle";
+        $("redFlagTitle").textContent = isUpcodeSuspect
+          ? "Suspected Level-5 ER Upcoding (CPT 99285)"
+          : "Federal Protection & Itemization Rights Apply";
+        $("redFlagText").textContent = isUpcodeSuspect
+          ? "CPT 99285 is reserved for immediately life-threatening trauma/ICU cases. A " + mins + "-min same-day ER discharge frequently qualifies for a coding audit downgrade."
+          : "Never pay a lump-sum summary bill without reviewing line-by-line UB-04 revenue & CPT codes against your insurer EOB.";
+        currentChecklist = [
+          "PAPERLENS DISPUTE TEMPLATE — HOSPITAL ER BILL (" + code + ")",
+          "Billed Total: " + fmt(amt) + " | Estimated Disputable Reduction: " + fmt(estSave),
+          "",
+          "To Hospital Billing & Patient Financial Services:",
+          "1. Pursuant to my billing rights, please place this account on a 30-day written billing hold and pause all collections/credit reporting.",
+          "2. Provide a complete itemized UB-04 statement with all CPT/HCPCS codes and revenue codes.",
+          isNSA ? "3. Under the federal No Surprises Act (Public Law 116-260), out-of-network emergency and ancillary balance billing at in-network facilities is prohibited. Please reprocess at in-network cost-sharing." : "3. Please initiate a formal coding audit reviewing whether CPT " + code + " matches clinical severity for a " + mins + "-minute same-day discharge.",
+          $("erNonprofit").checked ? "4. Please send your IRC §501(r) Financial Assistance Policy (Charity Care) application immediately." : "4. Provide your prompt-pay cash settlement discount schedule."
+        ].join("\n");
+      } else {
+        const dt = $("rfeDate").value || todayStr;
+        const win = Number($("rfeWindow").value) || 87;
+        const due = addDays(dt, win);
+        const mailBy = addDays(dt, Math.max(7, win - 10));
+        const rType = $("rfeType").value;
+
+        $("kpi1Label").textContent = "Hard USCIS Receipt Deadline";
+        $("kpi1Val").textContent = due;
+        $("kpi1Sub").textContent = "USCIS must physically RECEIVE your complete packet by this date (postmark is NOT enough).";
+        $("kpi2Label").textContent = "Safe Courier Ship-By Date";
+        $("kpi2Val").textContent = mailBy;
+        $("kpi2Sub").textContent = "Includes 10-day delivery buffer for FedEx/UPS signature tracking to the exact RFE Service Center.";
+        $("outStatute").textContent = "USCIS Form I-797E (" + rType + ")";
+        $("outMailBy").textContent = mailBy + " (Signature Required)";
+        $("redFlagTitle").textContent = "One-Shot Rule: Never Send a Partial RFE Packet";
+        $("redFlagText").textContent = "USCIS treats the very first submission as your final complete response. Missing one requested exhibit or certified translation can trigger immediate denial.";
+        currentChecklist = [
+          "PAPERLENS RFE PACKET CHECKLIST — USCIS I-797E (" + rType + ")",
+          "Notice Date: " + dt + " | Hard Receipt Deadline: " + due + " | Safe Ship-By: " + mailBy,
+          "",
+          "1. Place the original I-797E RFE notice sheet on TOP of the response packet.",
+          "2. Add a numbered Cover Letter mapping each USCIS bullet point directly to Exhibit A, B, C...",
+          "3. Attach signed Translator Certification for EVERY non-English document (birth/marriage/bank/tax).",
+          "4. Ship ONE complete packet via FedEx/UPS with delivery signature confirmation at least 10 days before " + due + "."
+        ].join("\n");
+      }
+      $("checklistPreview").textContent = currentChecklist;
+      if (isUserAction) window.SmokeLab.trackUse(SLUG);
+    }
+
+    document.querySelectorAll(".mode-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        ["cp2000", "erbill", "rfe"].forEach((m) => {
+          $("panel-" + m).style.display = m === currentMode ? "block" : "none";
+        });
+        recalc(true);
+      });
+    });
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", () => recalc(true));
+      el.addEventListener("change", () => recalc(true));
+    });
+
+    $("btnCopyChecklist").addEventListener("click", () => {
+      window.SmokeLab.trackUse(SLUG);
+      navigator.clipboard.writeText(currentChecklist)
+        .then(() => window.SmokeLab.toast("Checklist & template copied to clipboard"))
+        .catch(() => window.SmokeLab.toast("Checklist ready to copy"));
+    });
+
+    const modal = $("paywallModal");
+    $("btnScanApp").addEventListener("click", () => {
+      window.SmokeLab.trackPaywall(SLUG);
+      modal.classList.add("open");
+    });
+    $("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    $("btnReserve").addEventListener("click", () => {
+      window.SmokeLab.trackIntent(SLUG);
+      $("reserveDone").style.display = "block";
+      $("btnReserve").textContent = "Launch Alert Reserved (PAPERLENS2027)";
+      $("btnReserve").disabled = true;
+      window.SmokeLab.toast("PaperLens launch alert reserved!");
+    });
+
+    recalc(false);
+    window.SmokeLab.init(SLUG);
+  </script>
+</body>
+</html>

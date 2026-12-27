@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fisher0012.github.io/lab/</loc><lastmod>2026-12-25</lastmod><priority>0.9</priority></url>
-  <url><loc>https://fisher0012.github.io/lab/deposit-guard/</loc><lastmod>2026-12-25</lastmod><priority>1.0</priority></url>
-  <url><loc>https://fisher0012.github.io/lab/floor-quote/</loc><lastmod>2026-12-25</lastmod><priority>1.0</priority></url>
-  <url><loc>https://fisher0012.github.io/lab/claim-vault/</loc><lastmod>2026-12-25</lastmod><priority>1.0</priority></url>
+  <url><loc>https://fisher0012.github.io/lab/</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://fisher0012.github.io/lab/paper-lens/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://fisher0012.github.io/lab/punch-voice/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://fisher0012.github.io/lab/deposit-guard/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://fisher0012.github.io/lab/floor-quote/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://fisher0012.github.io/lab/claim-vault/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
 </urlset>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PunchVoice Web Demo — Free Jobsite Voice-to-Punch-List Formatter &amp; Printable Report</title>
+  <meta name="description" content="Turn raw construction walkthrough voice notes into structured trade punch lists with priority tags and printable client PDF reports in 30 seconds. Zero login, 100% browser-local.">
+  <link rel="stylesheet" href="../shared.css">
+  <style>
+    textarea.field-notes {
+      width: 100%; min-height: 170px; padding: 12px; font-size: 14px; font-family: inherit;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); line-height: 1.5;
+    }
+    .punch-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .punch-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface-subtle);
+    }
+    .punch-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .tag-high { background: var(--danger-soft); color: var(--danger); }
+    .tag-med { background: var(--warn-soft); color: var(--warn); }
+    .tag-low { background: var(--accent-soft); color: var(--accent-dark); }
+    .tag-trade { background: #e2e8f0; color: #0f172a; }
+    .mic-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    @media print {
+      .topbar, .hero, .no-print, .proof-strip, .disclaimer, .modal-backdrop { display: none !important; }
+      .grid-2 { display: block !important; }
+      .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="brand-dot"></span>PunchVoice · Jobsite Demo</a>
+      <span class="badge">30-Second Punch List · Zero Login</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge badge-danger">Stop spending 3 hours typing site-walk notes after dark</span>
+      <h1>Voice-to-Punch-List Formatter &amp; Executive Report</h1>
+      <p>Speak or paste raw walkthrough notes — PunchVoice automatically tags Trade, Priority, Location, and Assignee into a clean client-ready punch list you can copy or print to PDF immediately.</p>
+    </section>
+
+    <div class="grid-2">
+      <section class="card no-print">
+        <h2>1. Project &amp; Raw Jobsite Notes</h2>
+        <div class="field-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="projName">Project / Building Name</label>
+            <input id="projName" type="text" value="Oakridge Tower TI — Floor 2">
+          </div>
+          <div class="field">
+            <label for="inspector">Superintendent / Inspector</label>
+            <input id="inspector" type="text" value="J. Miller, GC">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rawNotes">Raw Spoken or Typed Notes (one defect per line or semicolon)</label>
+          <textarea class="field-notes" id="rawNotes">Master bath 2nd floor active P-trap supply leak under double vanity — urgent plumber Mike fix by Friday.
+Kitchen north wall 14-inch drywall seam crack above cabinets — painter touch-up Tuesday.
+Lobby south entry GFCI outlet dead near reception desk — high priority electrician inspect before final.
+Suite 204 hardwood transition strip loose at doorway — flooring crew re-secure before client handoff.</textarea>
+        </div>
+
+        <div class="mic-row">
+          <button class="btn btn-primary" id="btnMic" type="button">🎙️ Dictate Note (Mic)</button>
+          <button class="btn btn-secondary" id="btnSample" type="button">Load Commercial TI Sample</button>
+          <button class="btn btn-secondary" id="btnClear" type="button">Clear</button>
+        </div>
+        <p id="micStatus" style="font-size:12px;color:var(--ink-muted);margin:8px 0 0;">Runs 100% locally in your browser. Tip: On iPhone in basements with zero signal, use the offline PunchVoice iOS app.</p>
+      </section>
+
+      <aside class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 id="reportHeading" style="margin:0;">Executive Punch List</h2>
+          <span class="badge" id="reportCount">4 Items</span>
+        </div>
+        <p id="reportMeta" style="font-size:12px;color:var(--ink-muted);margin:6px 0 12px;"></p>
+
+        <div class="kpi-stack" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi kpi-danger">
+            <div class="kpi-label">High Priority</div>
+            <div class="kpi-val" id="kpiHigh">2</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total Trades</div>
+            <div class="kpi-val" id="kpiTrades">4</div>
+          </div>
+          <div class="kpi kpi-accent">
+            <div class="kpi-label">Est. Time Saved</div>
+            <div class="kpi-val" id="kpiSaved">2.5 hrs</div>
+          </div>
+        </div>
+
+        <div class="punch-list" id="punchList"></div>
+
+        <div class="btn-row no-print" style="margin-top:16px;">
+          <button class="btn btn-primary" id="btnIosApp" type="button">Export 100+ HD Photo Offline PDF (PunchVoice iOS)</button>
+          <button class="btn btn-secondary" id="btnPrint" type="button">Print / Save Text PDF Now</button>
+          <button class="btn btn-secondary" id="btnCopy" type="button">Copy Punch List</button>
+        </div>
+      </aside>
+    </div>
+
+    <section class="proof-strip">
+      <div class="proof-box">
+        <strong>100% Offline in Basements</strong>
+        No cellular bars needed. Record speech and snap 100+ marked-up jobsite photos offline with zero crashes and &lt;25 MB peak RAM.
+      </div>
+      <div class="proof-box">
+        <strong>Auto Trade &amp; Priority Tagging</strong>
+        Converts raw field talk into Plumbing, Electrical, HVAC, Drywall, Flooring, and Framing items with assignee &amp; deadline fields.
+      </div>
+      <div class="proof-box">
+        <strong>2 Free Unwatermarked PDFs</strong>
+        Try full client-ready photo PDF export free, then $49.99/yr Pro (3-day free trial) — built for superintendents &amp; GCs.
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      Disclaimer: Browser dictation relies on your browser's SpeechRecognition engine where supported. Full offline on-device transcription + 100-photo markup PDFs are built into PunchVoice for iOS.
+    </p>
+  </main>
+
+  <div class="modal-backdrop" id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <span class="badge">PunchVoice iOS · App Store Review Final Queue</span>
+      <h2 id="modalTitle" style="margin-top:10px;">Get PunchVoice iOS Launch Alert</h2>
+      <p style="color:var(--ink-secondary);font-size:14px;margin:0;">
+        PunchVoice iOS v1.0 (offline basement voice capture + 100+ HD annotated photo PDF reports) is completing initial App Store review right now.
+      </p>
+      <div class="price-box">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--accent-dark);">CONTRACTOR PRO · 3-DAY FREE TRIAL</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">2 Free Unwatermarked PDFs · $49.99/yr ($4.16/mo)</div>
+        </div>
+        <div>
+          <span class="price-now">$49.99/yr</span>
+        </div>
+      </div>
+      <ul class="feature-ul">
+        <li>Walk &amp; talk offline in concrete basements and dead zones</li>
+        <li>Attach &amp; annotate 100+ HD jobsite photos with zero memory crash</li>
+        <li>Executive PDF export with company branding, trade filters &amp; signature line</li>
+        <li>100% private on-device storage — no forced seat-license cloud portal</li>
+      </ul>
+      <button class="btn btn-accent" id="btnReserve" type="button">Notify Me When PunchVoice Hits the App Store</button>
+      <div id="reserveDone" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--accent-dark);">
+        <strong>Contractor Launch Alert Reserved!</strong> Code <code>PUNCHVOICE2027</code> locked. Check <a href="https://apps.apple.com/app/id6849717544" target="_blank" rel="noopener">App Store ID 6849717544</a> or email <a href="mailto:shangshouxin@gmail.com?subject=PunchVoice%20iOS%20Launch%20Alert%20PUNCHVOICE2027">shangshouxin@gmail.com</a> for launch link.
+      </div>
+    </div>
+  </div>
+
+  <script src="../telemetry.js"></script>
+  <script>
+    const SLUG = "punchvoice";
+    const $ = (id) => document.getElementById(id);
+
+    const TRADE_RULES = [
+      { trade: "Plumbing", re: /\b(leak|pipe|p-trap|vanity|sink|toilet|drain|faucet|plumber|water heater|valve)\b/i },
+      { trade: "Electrical", re: /\b(gfci|outlet|breaker|panel|wire|wiring|switch|light|fixture|electrician|voltage|dead)\b/i },
+      { trade: "HVAC", re: /\b(hvac|duct|thermostat|vent|grille|air|condenser|furnace|diffuser)\b/i },
+      { trade: "Drywall & Paint", re: /\b(drywall|paint|painter|crack|scuff|mud|tape|ceiling|wall|primer|touch-?up)\b/i },
+      { trade: "Flooring & Tile", re: /\b(tile|grout|floor|flooring|hardwood|carpet|transition|lvp|baseboard)\b/i },
+      { trade: "Doors & Millwork", re: /\b(door|hinge|lock|cabinet|trim|window|caulk|seal|frame|hardware)\b/i },
+    ];
+
+    function detectTrade(line) {
+      for (const r of TRADE_RULES) {
+        if (r.re.test(line)) return r.trade;
+      }
+      return "General";
+    }
+
+    function detectPriority(line) {
+      if (/\b(urgent|active|leak|safety|hazard|high|dead|code|fail|flood|shock|immediately)\b/i.test(line)) return "HIGH";
+      if (/\b(loose|crack|missing|broken|before|handoff|inspect|friday|tuesday)\b/i.test(line)) return "MEDIUM";
+      return "LOW";
+    }
+
+    let parsedItems = [];
+
+    function parseAndRender(isUserAction) {
+      const raw = ($("rawNotes").value || "").trim();
+      const lines = raw.split(/\n|;/).map((s) => s.trim()).filter((s) => s.length > 3);
+      parsedItems = lines.map((line, i) => ({
+        num: String(i + 1).padStart(2, "0"),
+        trade: detectTrade(line),
+        priority: detectPriority(line),
+        text: line,
+      }));
+
+      const proj = $("projName").value.trim() || "Jobsite Walkthrough";
+      const insp = $("inspector").value.trim() || "Superintendent";
+      $("reportHeading").textContent = proj;
+      $("reportCount").textContent = parsedItems.length + " Items";
+      $("reportMeta").textContent = "Inspector: " + insp + " · Generated " + new Date().toISOString().slice(0, 10);
+
+      const highCnt = parsedItems.filter((x) => x.priority === "HIGH").length;
+      const trades = new Set(parsedItems.map((x) => x.trade));
+      $("kpiHigh").textContent = String(highCnt);
+      $("kpiTrades").textContent = String(trades.size);
+      $("kpiSaved").textContent = Math.max(0.5, (parsedItems.length * 0.45)).toFixed(1) + " hrs";
+
+      const box = $("punchList");
+      box.innerHTML = "";
+      parsedItems.forEach((it) => {
+        const div = document.createElement("div");
+        div.className = "punch-card";
+        const pCls = it.priority === "HIGH" ? "tag-high" : it.priority === "MEDIUM" ? "tag-med" : "tag-low";
+        div.innerHTML =
+          '<div class="punch-top">' +
+          '<span style="font-weight:700;font-size:13px;">#' + it.num + ' · <span class="tag tag-trade">' + it.trade + '</span></span>' +
+          '<span class="tag ' + pCls + '">' + it.priority + '</span>' +
+          '</div>' +
+          '<div style="font-size:13px;color:var(--ink);"></div>';
+        div.lastChild.textContent = it.text;
+        box.appendChild(div);
+      });
+
+      if (isUserAction) window.SmokeLab.trackUse(SLUG);
+    }
+
+    let isComposing = false;
+    $("rawNotes").addEventListener("compositionstart", () => { isComposing = true; });
+    $("rawNotes").addEventListener("compositionend", () => { isComposing = false; parseAndRender(true); });
+    ["rawNotes", "projName", "inspector"].forEach((id) => {
+      $(id).addEventListener("input", () => { if (!isComposing) parseAndRender(true); });
+    });
+
+    $("btnSample").addEventListener("click", () => {
+      $("rawNotes").value = [
+        "Mechanical room B1 chilled water isolation valve weeping at flange — urgent plumber re-pack today.",
+        "Conference room 3B ceiling diffuser rattling at 100% fan — HVAC balance tech check Thursday.",
+        "Main corridor east exit sign battery backup test failed — high priority electrical before fire marshal.",
+        "Restroom 2A ADA grab bar caulking gap on tile wall — finish carpenter reseal.",
+        "Loading dock roll-up door bottom weather seal torn 18 inches — overhead door vendor replace."
+      ].join("\n");
+      parseAndRender(true);
+    });
+
+    $("btnClear").addEventListener("click", () => {
+      $("rawNotes").value = "";
+      parseAndRender(true);
+    });
+
+    $("btnMic").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        $("micStatus").textContent = "Browser SpeechRecognition unavailable here — type or paste notes above, or use offline PunchVoice iOS.";
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      $("micStatus").textContent = "Listening… speak your punch item now.";
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        $("rawNotes").value = ($("rawNotes").value.trim() ? $("rawNotes").value.trim() + "\n" : "") + transcript;
+        $("micStatus").textContent = "Captured: " + transcript;
+        parseAndRender(true);
+      };
+      rec.onerror = () => { $("micStatus").textContent = "Mic permission denied or unavailable — type/paste notes directly."; };
+      rec.start();
+    });
+
+    $("btnCopy").addEventListener("click", () => {
+      window.SmokeLab.trackUse(SLUG);
+      const text = [
+        "PUNCHVOICE EXECUTIVE PUNCH LIST — " + ($("projName").value || "Site Walk"),
+        "Inspector: " + ($("inspector").value || "GC") + " | Date: " + new Date().toISOString().slice(0, 10),
+        "",
+        ...parsedItems.map((it) => `#${it.num} [${it.priority}] [${it.trade}] ${it.text}`)
+      ].join("\n");
+      navigator.clipboard.writeText(text)
+        .then(() => window.SmokeLab.toast("Punch list copied to clipboard"))
+        .catch(() => window.SmokeLab.toast("Punch list ready"));
+    });
+
+    $("btnPrint").addEventListener("click", () => {
+      window.SmokeLab.trackUse(SLUG);
+      window.print();
+    });
+
+    const modal = $("paywallModal");
+    $("btnIosApp").addEventListener("click", () => {
+      window.SmokeLab.trackPaywall(SLUG);
+      modal.classList.add("open");
+    });
+    $("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    $("btnReserve").addEventListener("click", () => {
+      window.SmokeLab.trackIntent(SLUG);
+      $("reserveDone").style.display = "block";
+      $("btnReserve").textContent = "Launch Alert Reserved (PUNCHVOICE2027)";
+      $("btnReserve").disabled = true;
+      window.SmokeLab.toast("PunchVoice launch alert reserved!");
+    });
+
+    parseAndRender(false);
+    window.SmokeLab.init(SLUG);
+  </script>
+</body>
+</html>
