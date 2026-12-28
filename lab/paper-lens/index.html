@@ -168,7 +168,7 @@
         <div class="checklist-preview" id="checklistPreview"></div>
 
         <div class="btn-row">
-          <button class="btn btn-primary" id="btnScanApp" type="button">Scan Full Multi-Page Letter Offline (PaperLens iOS)</button>
+          <a class="btn btn-primary" id="btnDownloadApp" href="https://apps.apple.com/app/id6799335228" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Download PaperLens on the App Store (iPhone · Free Start)</a>
           <button class="btn btn-secondary" id="btnCopyChecklist" type="button">Copy Action Checklist &amp; Dispute Template</button>
         </div>
       </aside>
@@ -184,8 +184,8 @@
         Instantly explains dense US legal &amp; medical jargon in plain English, Chinese, or Spanish with exact response deadlines.
       </div>
       <div class="proof-box">
-        <strong>Built for Real Deadlines</strong>
-        $4.99 Emergency Rescue Pack, $29.99/yr, or $59.99 Lifetime — launching on the App Store right after Apple Review clears.
+        <strong>Live on the App Store</strong>
+        2 free offline scans, then $4.99 Emergency Rescue Pack, $29.99/yr, or $59.99 Lifetime — <a href="https://apps.apple.com/app/id6799335228" target="_blank" rel="noopener">download PaperLens on iOS now</a>.
       </div>
     </section>
 
@@ -372,10 +372,18 @@
     });
 
     const modal = $("paywallModal");
-    $("btnScanApp").addEventListener("click", () => {
-      window.SmokeLab.trackPaywall(SLUG);
-      modal.classList.add("open");
-    });
+    if ($("btnDownloadApp")) {
+      $("btnDownloadApp").addEventListener("click", () => {
+        window.SmokeLab.trackPaywall(SLUG);
+        window.SmokeLab.trackIntent(SLUG);
+      });
+    }
+    if ($("btnScanApp")) {
+      $("btnScanApp").addEventListener("click", () => {
+        window.SmokeLab.trackPaywall(SLUG);
+        modal.classList.add("open");
+      });
+    }
     $("closeModal").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
     $("btnReserve").addEventListener("click", () => {
