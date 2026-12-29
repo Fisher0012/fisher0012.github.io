@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PaperLens Web Decoder — Free IRS CP2000, ER CPT 99285 &amp; USCIS RFE Deadline Calculator</title>
   <meta name="description" content="Decode IRS CP2000 tax notices, hospital ER CPT 99285 upcoded bills, and USCIS I-797E RFEs 100% locally in your browser. Calculate response deadlines, No Surprises Act protection, and copy dispute checklists.">
+  <meta name="apple-itunes-app" content="app-id=6799335228, app-argument=https://fisher0012.github.io/lab/paper-lens/">
+  <link rel="canonical" href="https://fisher0012.github.io/lab/paper-lens/">
   <link rel="stylesheet" href="../shared.css">
   <style>
     .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
@@ -168,9 +170,12 @@
         <div class="checklist-preview" id="checklistPreview"></div>
 
         <div class="btn-row">
-          <a class="btn btn-primary" id="btnDownloadApp" href="https://apps.apple.com/app/id6799335228" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Download PaperLens on the App Store (iPhone · Free Start)</a>
+          <a class="btn btn-primary" id="btnDownloadApp" href="https://apps.apple.com/app/id6799335228?pt=127849200&amp;ct=lab_paperlens&amp;mt=8" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Download PaperLens on the App Store (iPhone · Free Start)</a>
           <button class="btn btn-secondary" id="btnCopyChecklist" type="button">Copy Action Checklist &amp; Dispute Template</button>
         </div>
+        <p style="margin-top:12px;font-size:12px;color:var(--ink-secondary);text-align:center;">
+          Need the full legal &amp; medical letter library? <a href="https://fisher0012.github.io/paperlens-website/" style="color:var(--accent);font-weight:700;">Browse 44+ EN/ES/ZH Letter Guides &rarr;</a>
+        </p>
       </aside>
     </div>
 
@@ -184,8 +189,8 @@
         Instantly explains dense US legal &amp; medical jargon in plain English, Chinese, or Spanish with exact response deadlines.
       </div>
       <div class="proof-box">
-        <strong>Live on the App Store</strong>
-        2 free offline scans, then $4.99 Emergency Rescue Pack, $29.99/yr, or $59.99 Lifetime — <a href="https://apps.apple.com/app/id6799335228" target="_blank" rel="noopener">download PaperLens on iOS now</a>.
+        <strong>Live on the App Store (v1.0.1)</strong>
+        2 free offline scans, then $4.99 Emergency Rescue Pack, $29.99/yr, or $59.99 Lifetime — <a href="https://apps.apple.com/app/id6799335228?pt=127849200&amp;ct=lab_paperlens_proof&amp;mt=8" target="_blank" rel="noopener">download PaperLens on iOS now</a>.
       </div>
     </section>
 
@@ -197,10 +202,10 @@
   <div class="modal-backdrop" id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
-      <span class="badge">PaperLens iOS · App Review Final Queue</span>
-      <h2 id="modalTitle" style="margin-top:10px;">Get Instant Launch Alert + Rescue Pack Access</h2>
+      <span class="badge">PaperLens iOS v1.0.1 · Live on the App Store</span>
+      <h2 id="modalTitle" style="margin-top:10px;">Scan Multi-Page Letters 100% Offline on iPhone</h2>
       <p style="color:var(--ink-secondary);font-size:14px;margin:0;">
-        PaperLens iOS v1.0 (100% offline multi-page camera OCR for IRS CP2000, USCIS RFE, and Hospital ER CPT 99285 bills) is finishing App Store Review right now.
+        PaperLens iOS (100% offline multi-page camera OCR for IRS CP2000, USCIS RFE, and Hospital ER CPT 99285 bills) is now live on the App Store.
       </p>
       <div class="price-box">
         <div>
@@ -217,10 +222,8 @@
         <li>Plain English, Chinese (中文), and Spanish (Español) action steps</li>
         <li>Ready-to-send UB-04 itemized bill &amp; IRS response letter templates</li>
       </ul>
-      <button class="btn btn-accent" id="btnReserve" type="button">Notify Me the Moment PaperLens Hits App Store</button>
-      <div id="reserveDone" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--accent-dark);">
-        <strong>Launch Priority Locked!</strong> Pass <code>PAPERLENS2027</code> reserved. Check App Store directly at <a href="https://apps.apple.com/app/id6799335228" target="_blank" rel="noopener">App Store ID 6799335228</a> or email <a href="mailto:shangshouxin@gmail.com?subject=PaperLens%20iOS%20Launch%20Alert%20PAPERLENS2027">shangshouxin@gmail.com</a> for instant launch link.
-      </div>
+      <a class="btn btn-accent" id="btnReserve" href="https://apps.apple.com/app/id6799335228?pt=127849200&amp;ct=lab_paperlens_modal&amp;mt=8" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;">Download PaperLens on the App Store</a>
+      <div id="reserveDone" style="display:none;"></div>
     </div>
   </div>
 
